@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEXIS | Galería en Sala de Montaje — En Construcción</title>
+  <link rel="icon" type="image/webp" href="assets/media/logo-main.webp" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Estructura general */
+    .construction-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-beige);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .construction-stage {
+      flex: 1;
+      max-width: var(--container-max);
+      width: 100%;
+      margin: 6.5rem auto 2.5rem;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    /* Columna izquierda */
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.35rem 0.9rem;
+      border: 1px solid var(--green-olive);
+      color: var(--green-olive-accessible);
+      font-family: var(--font-text);
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    .stage-badge-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--green-olive);
+      transform: rotate(45deg);
+      animation: pulseDiamond 1.8s ease-in-out infinite;
+    }
+
+    .stage-num-cat {
+      font-family: var(--font-display);
+      font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+      color: var(--green-olive);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .stage-headline {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.8rem, 5.4vw, 4.6rem);
+      line-height: 0.96;
+      color: var(--green-deep);
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+    }
+
+    .stage-description {
+      font-family: var(--font-text);
+      font-size: 1.08rem;
+      line-height: 1.58;
+      color: var(--green-olive-accessible);
+      max-width: 520px;
+      margin-bottom: 1.8rem;
+    }
+
+    /* Barra de estado */
+    .editing-progress-box {
+      max-width: 460px;
+      margin-bottom: 2.1rem;
+      padding: 1rem 1.2rem;
+      border: 1px solid rgba(115, 109, 26, 0.35);
+      background-color: rgba(235, 224, 202, 0.45);
+    }
+
+    .editing-progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green-deep);
+      margin-bottom: 0.55rem;
+    }
+
+    .editing-bar-track {
+      width: 100%;
+      height: 6px;
+      background-color: rgba(25, 38, 12, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .editing-bar-fill {
+      height: 100%;
+      width: 78%;
+      background-color: var(--green-olive);
+      position: relative;
+    }
+
+    /* Botones y selector de categorías */
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .btn-primary-lexis,
+    .btn-outline-lexis {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.78rem 1.55rem;
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: all 0.35s var(--ease-out-expo);
+    }
+
+    .btn-primary-lexis {
+      background-color: var(--green-deep);
+      color: var(--bg-beige);
+      border: 1px solid var(--green-deep);
+    }
+
+    .btn-primary-lexis:hover {
+      background-color: var(--green-olive);
+      border-color: var(--green-olive);
+      color: var(--white-pure);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline-lexis {
+      background-color: transparent;
+      color: var(--green-deep);
+      border: 1px solid var(--green-olive);
+    }
+
+    .btn-outline-lexis:hover {
+      background-color: var(--green-olive);
+      color: var(--white-pure);
+      transform: translateY(-2px);
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(115, 109, 26, 0.28);
+    }
+
+    .category-pill {
+      padding: 0.35rem 0.78rem;
+      font-family: var(--font-text);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid rgba(115, 109, 26, 0.35);
+      color: var(--green-olive-accessible);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .category-pill:hover,
+    .category-pill.is-active {
+      background-color: var(--green-deep);
+      border-color: var(--green-deep);
+      color: var(--bg-beige);
+    }
+
+    /* Columna derecha: Visor audiovisual */
+    .viewfinder-frame {
+      position: relative;
+      aspect-ratio: 16 / 11;
+      background-color: var(--green-deep);
+      border: 2px solid var(--green-olive);
+      box-shadow: 0 24px 54px rgba(25, 38, 12, 0.24);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.4rem;
+      color: var(--bg-beige);
+      isolation: isolate;
+    }
+
+    .viewfinder-media {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+    }
+
+    .viewfinder-media img,
+    .viewfinder-media video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.04) saturate(0.95);
+    }
+
+    .viewfinder-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at center, rgba(25, 38, 12, 0.35) 0%, rgba(25, 38, 12, 0.82) 100%);
+    }
+
+    /* Esquinas del visor de cámara */
+    .vf-corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(242, 232, 213, 0.75);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .vf-tl { top: 14px; left: 14px; border-width: 2px 0 0 2px; }
+    .vf-tr { top: 14px; right: 14px; border-width: 2px 2px 0 0; }
+    .vf-bl { bottom: 14px; left: 14px; border-width: 0 0 2px 2px; }
+    .vf-br { bottom: 14px; right: 14px; border-width: 0 2px 2px 0; }
+
+    .vf-hud-top,
+    .vf-hud-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-text);
+      font-size: 0.74rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      z-index: 2;
+      padding: 0 0.4rem;
+    }
+
+    .vf-rec {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: #f2e8d5;
+      font-weight: 700;
+    }
+
+    .vf-rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #c89d3c;
+      animation: blinkRec 1.3s ease-in-out infinite;
+    }
+
+    .vf-center-emblem {
+      align-self: center;
+      text-align: center;
+      z-index: 2;
+      padding: 1.2rem 1.8rem;
+      border: 1px solid rgba(242, 232, 213, 0.25);
+      background-color: rgba(25, 38, 12, 0.62);
+      backdrop-filter: blur(6px);
+    }
+
+    .vf-center-emblem svg {
+      width: 84px;
+      height: auto;
+      margin: 0 auto 0.55rem;
+      fill: var(--bg-beige);
+    }
+
+    .vf-center-title {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      letter-spacing: 0.12em;
+      color: var(--white-pure);
+    }
+
+    .vf-center-sub {
+      font-family: var(--font-text);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg-beige);
+      opacity: 0.85;
+      margin-top: 0.2rem;
+    }
+
+    @keyframes pulseDiamond {
+      0%, 100% { transform: rotate(45deg) scale(1); opacity: 1; }
+      50% { transform: rotate(45deg) scale(1.35); opacity: 0.6; }
+    }
+
+    @keyframes blinkRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    @media (max-width: 960px) {
+      .construction-stage {
+        grid-template-columns: 1fr;
+        padding: 0 2rem;
+        margin-top: 5.5rem;
+      }
+    }
+  </style>
+</head>
+<body class="construction-page">
+
+  <!-- Barra de navegación -->
+  <header class="site-header is-scrolled" id="site-header" data-always-scrolled="true">
+    <div class="header-inner">
+      <a href="index.html#inicio" class="header-brand-mini" style="opacity: 1; transform: none; pointer-events: auto;">
+        <svg viewBox="0 0 360 150" aria-hidden="true">
+          <path d="M180 8 L224 86 L180 144 L136 86 Z" />
+          <path d="M44 82 L120 82 L156 144 L80 144 Z" />
+          <path d="M240 82 L316 82 L280 144 L204 144 Z" />
+        </svg>
+        <span>LEXIS</span>
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="nav-list">
+          <li class="nav-item nav-item--has-dropdown">
+            <div class="nav-link-group">
+              <a href="index.html#sobre-mi" class="nav-link">SOBRE MÍ</a>
+              <button type="button" class="nav-dropdown-toggle" aria-expanded="false"
+                aria-label="Desplegar subcategorías de Sobre mí">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+            </div>
+            <ul class="nav-dropdown nav-dropdown--align-left" aria-label="Submenú Sobre mí">
+              <li>
+                <a href="perfil.html" class="nav-dropdown-link">
+                  <span class="nav-dropdown-diamond" aria-hidden="true"></span>
+                  <span>Perfil Profesional</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="nav-item nav-item--has-dropdown">
+            <div class="nav-link-group">
+              <a href="index.html#trabajos" class="nav-link is-active">PROYECTOS</a>
+              <button type="button" class="nav-dropdown-toggle" aria-expanded="false"
+                aria-label="Desplegar áreas de Proyectos">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                  stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+            </div>
+            <ul class="nav-dropdown" aria-label="Submenú Proyectos">
+              <li>
+                <a href="en-construccion.html?categoria=empresarial" class="nav-dropdown-link" data-nav-cat="empresarial">
+                  <span class="nav-dropdown-num">01</span>
+                  <span>Producción Audiovisual Empresarial</span>
+                </a>
+              </li>
+              <li>
+                <a href="en-construccion.html?categoria=creativo" class="nav-dropdown-link" data-nav-cat="creativo">
+                  <span class="nav-dropdown-num">02</span>
+                  <span>Contenido Creativo</span>
+                </a>
+              </li>
+              <li>
+                <a href="perspectiva-aerea.html" class="nav-dropdown-link">
+                  <span class="nav-dropdown-num">03</span>
+                  <span>Perspectiva Aérea</span>
+                </a>
+              </li>
+              <li>
+                <a href="en-construccion.html?categoria=fotografia" class="nav-dropdown-link" data-nav-cat="fotografia">
+                  <span class="nav-dropdown-num">04</span>
+                  <span>Lenguaje Fotográfico</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+
+          <li class="nav-item">
+            <a href="index.html#contacto" class="nav-link">HABLEMOS</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="construction-stage">
+    <!-- Información de la categoría -->
+    <div>
+      <div class="stage-badge">
+        <span class="stage-badge-dot" aria-hidden="true"></span>
+        <span>SECCIÓN EN PROCESO DE MONTAJE Y EDICIÓN</span>
+      </div>
+
+      <p class="stage-num-cat" id="cat-label">01 · PRODUCCIÓN AUDIOVISUAL EMPRESARIAL</p>
+      <h1 class="stage-headline" id="cat-headline">REVELANDO NUEVAS PERSPECTIVAS</h1>
+
+      <p class="stage-description" id="cat-desc">
+        En <strong>LEXIS</strong> cada proyecto pasa por un proceso detallado de selección, corrección de color y ritmo narrativo. Actualmente estamos preparando las piezas audiovisuales de esta categoría para ofrecerte una experiencia visual completa.
+      </p>
+
+      <div class="editing-progress-box">
+        <div class="editing-progress-header">
+          <span id="cat-status-text">ESTADO: ETALONAJE Y CURADURÍA VISUAL</span>
+          <span id="cat-percent">80%</span>
+        </div>
+        <div class="editing-bar-track">
+          <div class="editing-bar-fill" id="cat-bar"></div>
+        </div>
+      </div>
+
+      <div class="stage-actions">
+        <a href="index.html#trabajos" class="btn-primary-lexis">
+          <span>← VOLVER A PROYECTOS</span>
+        </a>
+        <a href="index.html#contacto" class="btn-outline-lexis">
+          <span>COTIZAR UN PROYECTO</span>
+        </a>
+      </div>
+
+      <!-- Selector de categorías -->
+      <div class="category-pills" role="tablist" aria-label="Explorar avances por categoría">
+        <button type="button" class="category-pill" data-cat="empresarial">01 Empresarial</button>
+        <button type="button" class="category-pill" data-cat="creativo">02 Creativo</button>
+        <a href="perspectiva-aerea.html" class="category-pill">03 Perspectiva Aérea ↗</a>
+        <button type="button" class="category-pill" data-cat="fotografia">04 Fotografía</button>
+      </div>
+    </div>
+
+    <!-- Visor de vista previa -->
+    <div class="viewfinder-frame" aria-label="Monitor de vista previa audiovisual">
+      <span class="vf-corner vf-tl" aria-hidden="true"></span>
+      <span class="vf-corner vf-tr" aria-hidden="true"></span>
+      <span class="vf-corner vf-bl" aria-hidden="true"></span>
+      <span class="vf-corner vf-br" aria-hidden="true"></span>
+
+      <div class="viewfinder-media" id="vf-media-container">
+        <video
+          id="vf-video"
+          src="assets/media/cat-01-empresarial.mp4"
+          poster="assets/media/cat-01-empresarial.webp"
+          autoplay
+          muted
+          loop
+          playsinline
+        ></video>
+        <img
+          id="vf-photo"
+          src="assets/media/cat-04-fotografia.webp"
+          alt="Vista previa fotográfica en revelado"
+          style="display: none;"
+        />
+      </div>
+      <div class="viewfinder-overlay"></div>
+
+      <div class="vf-hud-top">
+        <span class="vf-rec">
+          <span class="vf-rec-dot"></span>
+          <span id="vf-mode-label">EDICIÓN · CLIP 01</span>
+        </span>
+        <span id="vf-specs">1080P · 50FPS · LOG-C</span>
+      </div>
+
+      <div class="vf-center-emblem">
+        <svg viewBox="0 0 360 155" aria-hidden="true">
+          <path d="M46 84 L78 146 L154 146 L120 84 Z" />
+          <path d="M180 6 L224 85 L180 150 L136 85 Z" />
+          <path d="M240 84 L206 146 L282 146 L316 84 Z" />
+        </svg>
+        <div class="vf-center-title">LEXIS</div>
+        <div class="vf-center-sub">PRÓXIMAMENTE</div>
+      </div>
+
+      <div class="vf-hud-bottom">
+        <span id="vf-timecode">TC 00:01:24:18</span>
+        <span>UNA MIRADA QUE TRANSFORMA</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span>LEXIS</span>
+        <span>—</span>
+        <span>Una mirada que transforma</span>
+      </div>
+      <p>© 2026 Rodolfo Alexis Menjívar Martínez. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    const CATEGORIES = {
+      empresarial: {
+        label: '01 · PRODUCCIÓN AUDIOVISUAL EMPRESARIAL',
+        headline: 'HISTORIAS CORPORATIVAS EN MONTAJE',
+        desc: 'Estamos seleccionando y masterizando los proyectos de Producción Audiovisual Empresarial. Muy pronto podrás explorar piezas comerciales, cobertura institucional y narrativa visual para marcas.',
+        status: 'ESTADO: MONTAJE Y CORRECCIÓN DE COLOR',
+        percent: '82%',
+        type: 'video',
+        src: 'assets/media/cat-01-empresarial.mp4',
+        poster: 'assets/media/cat-01-empresarial.webp',
+        modeLabel: 'SALA DE MONTAJE · SECUENCIA 01',
+        specs: 'FHD · 30FPS · REC.709'
+      },
+      creativo: {
+        label: '02 · CONTENIDO CREATIVO',
+        headline: 'DINAMISMO VISUAL EN EDICIÓN',
+        desc: 'La galería de Contenido Creativo para redes sociales, deporte y piezas experimentales se encuentra en fase de ritmo y diseño sonoro para su próxima publicación.',
+        status: 'ESTADO: EDICIÓN DE RITMO Y REELS',
+        percent: '76%',
+        type: 'video',
+        src: 'assets/media/cat-02-creativo.mp4',
+        poster: 'assets/media/cat-02-creativo.webp',
+        modeLabel: 'SALA DE MONTAJE · REEL 02',
+        specs: '1080P · 50FPS · CREATIVE LUT'
+      },
+      aerea: {
+        label: '03 · PERSPECTIVA AÉREA',
+        headline: 'NUEVOS HORIZONTES DESDE EL AIRE',
+        desc: 'Estamos curando las mejores tomas con dron de paisajes, costas y arquitectura urbana para mostrar aquello que tenemos frente a la cámara desde una perspectiva única.',
+        status: 'ESTADO: SELECCIÓN DE VUELOS Y TOMAS DJI',
+        percent: '88%',
+        type: 'video',
+        src: 'assets/media/cat-03-aerea.mp4',
+        poster: 'assets/media/cat-03-aerea.webp',
+        modeLabel: 'TELEMETRÍA DRON · TOMA 03',
+        specs: 'DJI · 50FPS · D-LOG'
+      },
+      fotografia: {
+        label: '04 · LENGUAJE FOTOGRÁFICO',
+        headline: 'REVELADO DIGITAL EN PROCESO',
+        desc: 'Las series fotográficas de naturaleza, retrato y paisaje están en proceso de revelado digital para transmitir calidez, contraste y equilibrio en cada encuadre.',
+        status: 'ESTADO: REVELADO RAW Y CURADURÍA',
+        percent: '85%',
+        type: 'photo',
+        src: 'assets/media/cat-04-fotografia.webp',
+        modeLabel: 'CUARTO DIGITAL · FRAME 04',
+        specs: 'RAW · ISO 100 · f/2.8'
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initialCat = params.get('categoria') || 'empresarial';
+
+    const elLabel = document.getElementById('cat-label');
+    const elHeadline = document.getElementById('cat-headline');
+    const elDesc = document.getElementById('cat-desc');
+    const elStatus = document.getElementById('cat-status-text');
+    const elPercent = document.getElementById('cat-percent');
+    const elBar = document.getElementById('cat-bar');
+    const elVideo = document.getElementById('vf-video');
+    const elPhoto = document.getElementById('vf-photo');
+    const elMode = document.getElementById('vf-mode-label');
+    const elSpecs = document.getElementById('vf-specs');
+    const pills = document.querySelectorAll('button.category-pill');
+
+    function setCategory(key) {
+      const data = CATEGORIES[key] || CATEGORIES.empresarial;
+      elLabel.textContent = data.label;
+      elHeadline.textContent = data.headline;
+      elDesc.textContent = data.desc;
+      elStatus.textContent = data.status;
+      elPercent.textContent = data.percent;
+      elBar.style.width = data.percent;
+      elMode.textContent = data.modeLabel;
+      elSpecs.textContent = data.specs;
+
+      if (data.type === 'video') {
+        elPhoto.style.display = 'none';
+        elVideo.style.display = 'block';
+        elVideo.poster = data.poster;
+        elVideo.src = data.src;
+        elVideo.play().catch(() => {});
+      } else {
+        elVideo.pause();
+        elVideo.style.display = 'none';
+        elPhoto.src = data.src;
+        elPhoto.style.display = 'block';
+      }
+
+      pills.forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.cat === key);
+      });
+
+      document.querySelectorAll('.nav-dropdown-link[data-nav-cat]').forEach((link) => {
+        link.classList.toggle('is-active', link.dataset.navCat === key);
+      });
+    }
+
+    document.querySelectorAll('.nav-dropdown-link[data-nav-cat]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const key = link.dataset.navCat;
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('categoria', key);
+        window.history.replaceState({}, '', newUrl);
+        setCategory(key);
+      });
+    });
+
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.cat;
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set('categoria', key);
+        window.history.replaceState({}, '', newUrl);
+        setCategory(key);
+      });
+    });
+
+    setCategory(initialCat);
+
+    // Reloj de código de tiempo (Timecode) vivo en el visor
+    const tcEl = document.getElementById('vf-timecode');
+    let frame = 0;
+    setInterval(() => {
+      frame = (frame + 1) % 50;
+      const now = new Date();
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const ff = String(frame).padStart(2, '0');
+      if (tcEl) tcEl.textContent = `TC 00:${mm}:${ss}:${ff}`;
+    }, 80);
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>

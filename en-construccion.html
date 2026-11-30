@@ -570,6 +570,15 @@
 
     const params = new URLSearchParams(window.location.search);
     const initialCat = params.get('categoria') || 'empresarial';
+    const LIVE_ROUTES = {
+      empresarial: 'produccion-empresarial.html',
+      creativo: 'contenido-creativo.html',
+      aerea: 'perspectiva-aerea.html',
+      fotografia: 'lenguaje-fotografico.html'
+    };
+    if (LIVE_ROUTES[initialCat]) {
+      window.location.replace(LIVE_ROUTES[initialCat]);
+    }
 
     const elLabel = document.getElementById('cat-label');
     const elHeadline = document.getElementById('cat-headline');
